@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irie Lab Morse Trainer - 和文</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#687386;--line:#d9e0ea;--accent:#1f5fbf;--accent2:#154a98;--danger:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.8rem;margin:0 0 6px}.subtitle{color:var(--muted);margin-bottom:20px}
+.subtitle a{color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);font-size:1rem}
+input[type=range]{padding:0}
+.checkrow{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:4px}
+.checkrow label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0}
+.checkrow input{width:auto}
+.sec{margin-top:14px}
+.off{opacity:.35;pointer-events:none}
+.mini{display:flex;gap:8px;margin-top:8px}
+.mini button{padding:5px 10px;font-size:.85rem;font-weight:600}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{border:none;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--accent);color:#fff}.primary:hover:not(:disabled){background:var(--accent2)}
+.secondary{background:#e9eef6;color:#20324f}.danger{background:#fee4e2;color:var(--danger)}
+.status{font-weight:700;margin-top:12px}
+.sheet{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 10px}
+@media(max-width:640px){.sheet{grid-template-columns:repeat(3,1fr)}}
+.cell{border:1px dashed var(--line);border-radius:9px;padding:6px 8px;background:#fafcff}
+.cell .no{font-size:.72rem;color:var(--muted)}
+.cell .txt{font-family:"BIZ UDGothic","Hiragino Sans","Yu Gothic UI","Meiryo",monospace;font-size:1.35rem;letter-spacing:.08em;white-space:nowrap}
+.cell.hidden .txt{color:#c3cad6}
+.cell.now{border-color:var(--accent);border-style:solid}
+.small{color:var(--muted);font-size:.92rem;line-height:1.65}
+.stats{margin-top:12px;font-size:.9rem;color:var(--muted);word-break:break-all;line-height:1.6}
+.footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:18px}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;background:#f2f4f7;font-size:.85em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Irie Lab Morse Trainer</h1>
+<div class="subtitle">和文モールス受信練習　｜　<a href="european.html">欧文はこちら</a></div>
+
+<div class="panel">
+  <div class="grid">
+    <div><label for="preset">練習メニュー</label>
+      <select id="preset">
+        <option value="p1">① 完全乱数（清音）</option>
+        <option value="p2" selected>② 均等出題（清音・同じ文字の連続なし）</option>
+        <option value="p3">③ 均等出題（清音＋濁音・半濁音）</option>
+        <option value="p4">④ 均等出題（清音＋濁音・半濁音＋記号 ー 、 」 （ ））</option>
+        <option value="p5">⑤ 略数字（額標の時刻・4桁）</option>
+        <option value="p6">⑥ 略数字（数字だけのグループ）</option>
+        <option value="custom">カスタム（下で個別設定）</option>
+      </select></div>
+    <div><label for="wpm">速度 (WPM)</label><input id="wpm" type="number" min="5" max="50" step="1" value="15"></div>
+    <div><label for="freq">音程 (Hz)</label><input id="freq" type="number" min="300" max="1200" step="10" value="700"></div>
+    <div><label for="vol">音量</label><input id="vol" type="range" min="0" max="100" value="50"></div>
+    <div><label for="charSpacing">文字間隔</label><select id="charSpacing"><option value="1">標準</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="3">3倍</option></select></div>
+    <div><label for="wordSpacing">語間隔</label><select id="wordSpacing"><option value="1">標準</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="3">3倍</option></select></div>
+    <div><label for="groups">グループ数</label><input id="groups" type="number" min="1" max="100" step="1" value="10"></div>
+    <div><label for="groupLen">1グループの文字数</label><input id="groupLen" type="number" min="1" max="10" step="1" value="5"></div>
+    <div><label for="reveal">再生中の表示</label>
+      <select id="reveal">
+        <option value="end">表示しない（終了後に答え合わせ）</option>
+        <option value="group">1グループ送り終わるごとに表示</option>
+      </select></div>
+  </div>
+
+  <div class="sec"><label for="kind">練習の種類</label>
+    <select id="kind" style="max-width:420px">
+      <option value="kana">かな・記号（通常の和文）</option>
+      <option value="time">略数字：額標の時刻（4桁 0000〜2359）</option>
+      <option value="digits">略数字：数字だけのグループ（0〜9）</option>
+    </select>
+  </div>
+  <div id="kanaArea">
+  <div class="sec"><label>出題する行（清音）</label>
+    <div class="checkrow" id="rowBoxes"></div>
+    <div class="mini"><button type="button" class="secondary" id="allRows">全部選ぶ</button><button type="button" class="secondary" id="noRows">全部外す</button></div>
+  </div>
+  <div class="sec"><label>追加する文字</label>
+    <div class="checkrow">
+      <label><input id="setWiWe" type="checkbox"> ヰ・ヱ</label>
+      <label><input id="setDaku" type="checkbox"> 濁音（ガ〜ボ）</label>
+      <label><input id="setHandaku" type="checkbox"> 半濁音（パ〜ポ）</label>
+      <label><input id="setChoon" type="checkbox"> 長音 ー</label>
+      <label><input id="setKugiri" type="checkbox"> 区切点 、・段落 」</label>
+      <label><input id="setKakko" type="checkbox"> 括弧 （ ）</label>
+      <label><input id="setDigits" type="checkbox"> 数字 0–9（通常の符号）</label>
+    </div>
+  </div>
+  </div>
+  <div class="sec"><label>乱数の出し方・その他</label>
+    <div class="checkrow">
+      <label><input type="radio" name="mode" value="random"> 完全乱数</label>
+      <label><input type="radio" name="mode" value="balanced"> 均等（全文字を一巡させる／連続・グループ内重複を避ける）</label>
+      <label><input id="hr" type="checkbox"> 最初に「HR HR」を送る</label>
+      <label><input id="hore" type="checkbox" checked> 最初に「ホレ」、最後に「ラタ」を送る</label>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button id="newBtn" class="secondary">新しい問題を作る</button>
+    <button id="startBtn" class="primary">▶ START</button>
+    <button id="stopBtn" class="danger" disabled>■ STOP</button>
+    <button id="showBtn" class="secondary">答えを表示</button>
+  </div>
+  <div id="status" class="status">待機中</div>
+</div>
+
+<div class="panel">
+  <label>受信用紙 / 正解（5グループ／行）</label>
+  <div id="sheet" class="sheet"></div>
+  <div id="stats" class="stats"></div>
+</div>
+
+<div class="panel small">
+  <strong>仕様</strong><br>
+  ・符号は無線局運用規則 別表第1号の和文符号です。濁音は「清音＋濁点（・・）」、半濁音は「清音＋半濁点（・・－－・）」の2符号で送ります。<br>
+  ・1グループの文字数は表示上のかな数です（ガは1文字として数えますが、送る符号は2つです）。<br>
+  ・記号：長音「ー」・－－・－、区切点「、」・－・－・－、段落「」」・－・－・・、下向き括弧「（」－・－－・－、上向き括弧「）」・－・・－・<br>
+  ・略数字（額標の時刻で使う数字の略体）：1 ・－、2 ・・－、3 ・・・－、4 ・・・・－、5 ・・・・・、6 －・・・・、7 －・・・、8 －・・、9 －・、0 －。「練習の種類」で略数字を選ぶと、数字だけを略体で出題します（かなとは混ぜません）。時刻形式では 0000〜2359 の4桁を出題します。<br>
+  ・「HR HR」を選ぶと、本文の前に欧文の HR（・・・・ ・－・）を2回送ります（ホレも送る場合は HR HR → ホレ → 本文 → ラタ の順）。<br>
+  ・「ホレ」（－・・－－－）は和文の開始、「ラタ」（・・・－・）は終了の合図で、どちらも1つの符号として続けて送ります。<br>
+  ・短点 = 1 unit、長点 = 3 units、符号内間隔 = 1 unit、1 unit = 1.2 / WPM 秒（欧文と同じ基準）<br>
+  ・文字間隔 = 3 units × 文字間隔倍率、語間（グループ間）= (文字間隔 + 4 units) × 語間隔倍率<br>
+  ・キーボード：<kbd>Space</kbd> 再生／停止、<kbd>N</kbd> 新しい問題、<kbd>A</kbd> 答えを表示
+</div>
+<div class="footer">Irie Lab / Morse Trainer ・ © 2026 Hiroki Irie ・ MIT License</div>
+</div>
+
+<script>
+/* 和文符号（無線局運用規則 別表第1号） */
+const WABUN={"イ":".-","ロ":".-.-","ハ":"-...","ニ":"-.-.","ホ":"-..","ヘ":".","ト":"..-..","チ":"..-.","リ":"--.","ヌ":"....",
+"ル":"-.--.","ヲ":".---","ワ":"-.-","カ":".-..","ヨ":"--","タ":"-.","レ":"---","ソ":"---.","ツ":".--.","ネ":"--.-",
+"ナ":".-.","ラ":"...","ム":"-","ウ":"..-","ヰ":".-..-","ノ":"..--","オ":".-...","ク":"...-","ヤ":".--","マ":"-..-",
+"ケ":"-.--","フ":"--..","コ":"----","エ":"-.---","テ":".-.--","ア":"--.--","サ":"-.-.-","キ":"-.-..","ユ":"-..--","メ":"-...-",
+"ミ":"..-.-","シ":"--.-.","ヱ":".--..","ヒ":"--..-","モ":"-..-.","セ":".---.","ス":"---.-","ン":".-.-.",
+"゛":"..","゜":"..--.","ー":".--.-","、":".-.-.-","」":".-.-..","（":"-.--.-","）":".-..-.",
+"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."};
+const HORE="-..---",RATA="...-.",HR_H="....",HR_R=".-.";  // HR は欧文の H・R
+/* 数字の略体（略数字） */
+const RYAKU={"1":".-","2":"..-","3":"...-","4":"....-","5":".....","6":"-....","7":"-...","8":"-..","9":"-.","0":"-"};
+const ROWS={"ア":"アイウエオ","カ":"カキクケコ","サ":"サシスセソ","タ":"タチツテト","ナ":"ナニヌネノ","ハ":"ハヒフヘホ","マ":"マミムメモ","ヤ":"ヤユヨ","ラ":"ラリルレロ","ワ":"ワヲン"};
+const DAKU={"ガ":"カ","ギ":"キ","グ":"ク","ゲ":"ケ","ゴ":"コ","ザ":"サ","ジ":"シ","ズ":"ス","ゼ":"セ","ゾ":"ソ",
+"ダ":"タ","ヂ":"チ","ヅ":"ツ","デ":"テ","ド":"ト","バ":"ハ","ビ":"ヒ","ブ":"フ","ベ":"ヘ","ボ":"ホ"};
+const HANDAKU={"パ":"ハ","ピ":"ヒ","プ":"フ","ペ":"ヘ","ポ":"ホ"};
+function codesOf(t,ryaku){ // 1文字 → 送る符号の配列
+  if(ryaku&&RYAKU[t])return[RYAKU[t]];
+  if(DAKU[t])return[WABUN[DAKU[t]],WABUN["゛"]];
+  if(HANDAKU[t])return[WABUN[HANDAKU[t]],WABUN["゜"]];
+  return[WABUN[t]]}
+const ALL_ROWS=Object.keys(ROWS);
+const PRESETS={p5:{kind:"time",mode:"random"},p6:{kind:"digits",mode:"balanced"},p1:{rows:ALL_ROWS,mode:"random"},p2:{rows:ALL_ROWS,mode:"balanced"},p3:{rows:ALL_ROWS,daku:1,handaku:1,mode:"balanced"},
+  p4:{rows:ALL_ROWS,daku:1,handaku:1,choon:1,kugiri:1,kakko:1,mode:"balanced"}};
+const EXTRA_IDS=["setWiWe","setDaku","setHandaku","setChoon","setKugiri","setKakko","setDigits"];
+const $=id=>document.getElementById(id);
+
+/* 行のチェックボックスを作る */
+ALL_ROWS.forEach(r=>{const l=document.createElement("label");
+  l.innerHTML=`<input type="checkbox" class="rowbox" value="${r}"> ${r}行`;$("rowBoxes").appendChild(l)});
+const rowBoxes=()=>[...document.querySelectorAll(".rowbox")];
+
+let ctx=null,osc=null,gainNode=null,timer=null;
+let groups=[],groupEnds=[],revealed=0,answerShown=false,playing=false,playId=0;
+
+/* ---------- 乱数 ---------- */
+function randInt(n){const lim=Math.floor(0x100000000/n)*n,b=new Uint32Array(1);let x;
+  do{crypto.getRandomValues(b);x=b[0]}while(x>=lim);return x%n}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function kind(){return $("kind").value}
+function buildPool(){if(kind()!=="kana")return[..."0123456789"];let p=[];
+  rowBoxes().filter(b=>b.checked).forEach(b=>p.push(...ROWS[b.value]));
+  if($("setWiWe").checked)p.push("ヰ","ヱ");
+  if($("setDaku").checked)p.push(...Object.keys(DAKU));
+  if($("setHandaku").checked)p.push(...Object.keys(HANDAKU));
+  if($("setChoon").checked)p.push("ー");
+  if($("setKugiri").checked)p.push("、","」");
+  if($("setKakko").checked)p.push("（","）");
+  if($("setDigits").checked)p.push(..."0123456789");
+  return p}
+function genRandom(pool,gc,gl){return Array.from({length:gc},()=>Array.from({length:gl},()=>pool[randInt(pool.length)]).join(""))}
+function genBalanced(pool,gc,gl){
+  const out=[];let bag=[],prev=null;
+  for(let g=0;g<gc;g++){let s="";
+    for(let i=0;i<gl;i++){
+      if(!bag.length)bag=shuffle(pool);
+      let k=bag.findIndex(c=>c!==prev&&!s.includes(c));
+      if(k<0)k=bag.findIndex(c=>c!==prev);
+      if(k<0)k=0;
+      const c=bag.splice(k,1)[0];s+=c;prev=c}
+    out.push(s)}
+  return out}
+
+/* ---------- 表示 ---------- */
+function renderSheet(){
+  const sh=$("sheet");sh.innerHTML="";
+  groups.forEach((g,i)=>{
+    const show=answerShown||i<revealed;
+    const d=document.createElement("div");
+    d.className="cell"+(show?"":" hidden")+(playing&&i===revealed?" now":"");
+    d.innerHTML=`<div class="no">${String(i+1).padStart(2,"0")}</div><div class="txt"></div>`;
+    d.querySelector(".txt").textContent=show?g:"・".repeat([...g].length);
+    sh.appendChild(d)});
+  $("stats").textContent=answerShown?statsText():"";
+  $("showBtn").textContent=answerShown?"答えを隠す":"答えを表示"}
+function statsText(){
+  const s=[...groups.join("")],cnt={};for(const c of s)cnt[c]=(cnt[c]||0)+1;
+  let adj=0;for(let i=1;i<s.length;i++)if(s[i]===s[i-1])adj++;
+  const pool=buildPool(),keys=pool.length?pool:Object.keys(cnt);
+  const missing=keys.filter(c=>!cnt[c]);
+  return `出現回数：${keys.filter(c=>cnt[c]).map(c=>c+":"+cnt[c]).join(" ")}`+
+    `　｜ 隣接同一文字：${adj} 回`+(missing.length?`　｜ 未出題：${missing.join(" ")}`:"")}
+
+function newProblem(){
+  stopPlayback(true);
+  const pool=buildPool();
+  if(!pool.length){alert("出題する文字を1つ以上選んでください。");return false}
+  const gc=clampInt($("groups").value,1,100,10);
+  const mode=document.querySelector("input[name=mode]:checked").value;
+  if(kind()==="time"){ // 額標の時刻：時 00〜23、分 00〜59 を一様に
+    groups=Array.from({length:gc},()=>String(randInt(24)).padStart(2,"0")+String(randInt(60)).padStart(2,"0"));
+    $("status").textContent=`問題を生成しました（略数字・時刻 ${gc}個）`;
+  }else{
+    const gl=clampInt($("groupLen").value,1,10,5);
+    groups=mode==="balanced"?genBalanced(pool,gc,gl):genRandom(pool,gc,gl);
+    $("status").textContent=`問題を生成しました（${kind()==="digits"?"略数字・":""}${gc}グループ × ${gl}文字／出題 ${pool.length} 種類／${mode==="balanced"?"均等":"完全乱数"}）`}
+  revealed=0;answerShown=false;renderSheet();
+  return true}
+function clampInt(v,lo,hi,def){v=parseInt(v);if(isNaN(v))v=def;return Math.min(hi,Math.max(lo,v))}
+function clampNum(v,lo,hi,def){v=parseFloat(v);if(isNaN(v))v=def;return Math.min(hi,Math.max(lo,v))}
+
+/* ---------- 再生（Web Audio の時間軸に一括予約） ---------- */
+async function startPlayback(){
+  if(!groups.length&&!newProblem())return;
+  stopPlayback(true);
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")await ctx.resume();
+  const wpm=clampNum($("wpm").value,5,50,15),freq=clampNum($("freq").value,300,1200,700);
+  const cs=parseFloat($("charSpacing").value)||1,ws=parseFloat($("wordSpacing").value)||1;
+  const amp=0.6*Math.pow($("vol").value/100,2),hore=$("hore").checked,ryaku=kind()!=="kana",hr=$("hr").checked;
+  const unit=1.2/wpm,charGap=3*cs*unit,wordGap=(3*cs+4)*ws*unit,ramp=Math.min(0.005,unit*0.25);
+
+  const myId=++playId;
+  osc=ctx.createOscillator();gainNode=ctx.createGain();
+  osc.type="sine";osc.frequency.value=freq;gainNode.gain.value=0;
+  osc.connect(gainNode).connect(ctx.destination);
+
+  const G=gainNode.gain,t0=ctx.currentTime+0.4;let t=t0;groupEnds=[];
+  G.setValueAtTime(0,ctx.currentTime);
+  const sendCode=code=>{for(let e=0;e<code.length;e++){
+      const d=(code[e]==="."?1:3)*unit;
+      G.setValueAtTime(0,t);G.linearRampToValueAtTime(amp,t+ramp);
+      G.setValueAtTime(amp,t+d-ramp);G.linearRampToValueAtTime(0,t+d);
+      t+=d;if(e<code.length-1)t+=unit}};
+  if(hr){for(let k=0;k<2;k++){sendCode(HR_H);t+=charGap;sendCode(HR_R);t+=wordGap}}
+  if(hore){sendCode(HORE);t+=wordGap}
+  groups.forEach((grp,gi)=>{
+    const codes=[...grp].flatMap(c=>codesOf(c,ryaku));
+    codes.forEach((code,ci)=>{sendCode(code);if(ci<codes.length-1)t+=charGap});
+    groupEnds.push(t-t0);
+    if(gi<groups.length-1)t+=wordGap});
+  if(hore){t+=wordGap;sendCode(RATA)}
+  osc.start(t0-0.05);osc.stop(t+0.1);
+  osc.onended=()=>{if(myId===playId&&playing)finish()};
+
+  playing=true;revealed=0;answerShown=false;renderSheet();setButtons();
+  const total=t-t0,mode=$("reveal").value;
+  $("status").textContent=`再生中：${wpm} WPM / ${freq} Hz（約 ${Math.ceil(total)} 秒）`;
+  timer=setInterval(()=>{
+    const el=ctx.currentTime-t0;let n=0;while(n<groupEnds.length&&el>=groupEnds[n])n++;
+    if(n!==revealed){revealed=n;renderSheetLive(mode)}
+    $("status").textContent=`再生中：${wpm} WPM / ${freq} Hz　${Math.min(n+1,groups.length)} / ${groups.length} グループ`},50)}
+function renderSheetLive(mode){
+  if(mode==="group"){renderSheet();return}
+  const keep=revealed;revealed=0;renderSheet();revealed=keep;
+  const cells=$("sheet").children;for(let i=0;i<cells.length;i++)cells[i].classList.toggle("now",i===keep)}
+function finish(){
+  clearInterval(timer);timer=null;playing=false;
+  revealed=$("reveal").value==="group"?groups.length:0;
+  renderSheet();setButtons();$("status").textContent="再生終了"}
+function stopPlayback(silent){
+  playId++;
+  if(osc&&ctx){const now=ctx.currentTime;
+    try{gainNode.gain.cancelScheduledValues(now);gainNode.gain.setValueAtTime(gainNode.gain.value,now);
+      gainNode.gain.linearRampToValueAtTime(0,now+0.008);osc.stop(now+0.02)}catch(e){}}
+  osc=null;gainNode=null;
+  if(timer){clearInterval(timer);timer=null}
+  const was=playing;playing=false;setButtons();
+  if(was&&!silent){$("status").textContent="停止しました";renderSheet()}}
+function setButtons(){$("stopBtn").disabled=!playing;$("startBtn").textContent=playing?"↺ 最初から":"▶ START"}
+function toggleAnswer(){if(!groups.length)return;answerShown=!answerShown;renderSheet()}
+
+/* ---------- プリセット・設定保存 ---------- */
+function applyPreset(){const p=PRESETS[$("preset").value];if(!p)return;
+  $("kind").value=p.kind||"kana";updateKind();
+  document.querySelector(`input[name=mode][value=${p.mode}]`).checked=true;
+  if(p.kind)return;
+  rowBoxes().forEach(b=>b.checked=p.rows.includes(b.value));
+  EXTRA_IDS.forEach(id=>$(id).checked=false);
+  $("setDaku").checked=!!p.daku;$("setHandaku").checked=!!p.handaku;
+  $("setChoon").checked=!!p.choon;$("setKugiri").checked=!!p.kugiri;$("setKakko").checked=!!p.kakko;
+  document.querySelector(`input[name=mode][value=${p.mode}]`).checked=true}
+const SAVE_IDS=["preset","wpm","freq","vol","charSpacing","wordSpacing","groups","groupLen","reveal","hr","hore","kind",...EXTRA_IDS];
+function save(){try{const o={};SAVE_IDS.forEach(id=>{const el=$(id);o[id]=el.type==="checkbox"?el.checked:el.value});
+  o.rows=rowBoxes().filter(b=>b.checked).map(b=>b.value);
+  o.mode=document.querySelector("input[name=mode]:checked").value;localStorage.setItem("irieMorseWabun",JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("irieMorseWabun")||"null");if(!o)return false;
+  SAVE_IDS.forEach(id=>{if(o[id]===undefined)return;const el=$(id);if(el.type==="checkbox")el.checked=o[id];else el.value=o[id]});
+  if(o.rows)rowBoxes().forEach(b=>b.checked=o.rows.includes(b.value));
+  const r=document.querySelector(`input[name=mode][value=${o.mode}]`);if(r)r.checked=true;return true}catch(e){return false}}
+function toCustom(){$("preset").value="custom";save()}
+function updateKind(){const k=kind();$("kanaArea").classList.toggle("off",k!=="kana");
+  $("groupLen").disabled=k==="time"}
+$("kind").addEventListener("change",()=>{const k=kind();
+  if(k==="kana"){$("preset").value="custom";updateKind()}else{$("preset").value=k==="time"?"p5":"p6";applyPreset()}
+  save();newProblem()});
+
+$("preset").addEventListener("change",()=>{applyPreset();save();newProblem()});
+rowBoxes().forEach(b=>b.addEventListener("change",toCustom));
+EXTRA_IDS.forEach(id=>$(id).addEventListener("change",toCustom));
+document.querySelectorAll("input[name=mode]").forEach(r=>r.addEventListener("change",toCustom));
+$("allRows").addEventListener("click",()=>{rowBoxes().forEach(b=>b.checked=true);toCustom()});
+$("noRows").addEventListener("click",()=>{rowBoxes().forEach(b=>b.checked=false);toCustom()});
+SAVE_IDS.forEach(id=>$(id).addEventListener("change",save));
+$("newBtn").addEventListener("click",newProblem);
+$("startBtn").addEventListener("click",startPlayback);
+$("stopBtn").addEventListener("click",()=>stopPlayback(false));
+$("showBtn").addEventListener("click",toggleAnswer);
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)&&e.target.type!=="checkbox"&&e.target.type!=="radio")return;
+  if(e.code==="Space"){e.preventDefault();playing?stopPlayback(false):startPlayback()}
+  else if(e.key==="n"||e.key==="N")newProblem();
+  else if(e.key==="a"||e.key==="A")toggleAnswer()});
+
+if(!load()||$("preset").value!=="custom")applyPreset();
+updateKind();
+newProblem();
+</script>
+</body>
+</html>
