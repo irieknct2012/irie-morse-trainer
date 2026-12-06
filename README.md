@@ -13,6 +13,8 @@
 HTML ファイルをブラウザで開くだけで使えます（インストール不要）。
 GitHub Pages を有効にすると、スマートフォンからも URL で使えます。
 
+https://irieknct2012.github.io/irie-morse-trainer/　
+
 キー操作：Space＝再生／停止、N＝新しい問題、A＝答えを表示
 
 ### 欧文の練習メニュー
